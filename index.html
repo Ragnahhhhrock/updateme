@@ -1,10 +1,31 @@
 <!DOCTYPE html>
 <html lang="en"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<title>Update Required</title>
-<meta name="claude:search" content="Update Required is a mobile-first satirical browser game about update culture. You only want to check your bank balance, but your PC, browser, phone, social app, console, game and banking app each demand updates and restarts first. You tap through dark-pattern dialogs, lying progress bars and fake redesign tours. Similar to a Papers Please style joke game or a clicker parody.">
+<title>Update Required: the game about endless updates</title>
+<meta name="description" content="A satirical browser game about update culture. You just want to check your bank balance, but every device and app demands an update and a restart first. Free, plays on your phone.">
+<link rel="canonical" href="https://update.malgordon.com/">
+<meta name="theme-color" content="#2f7bf6">
+<meta name="robots" content="index,follow">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="Update Required">
+<meta property="og:title" content="Update Required: the game about endless updates">
+<meta property="og:description" content="You just want to check your bank balance. Your PC, browser, phone, console and bank app have other plans.">
+<meta property="og:url" content="https://update.malgordon.com/">
+<meta property="og:image" content="https://update.malgordon.com/og.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="Update Required: an update dialog stuck at 99 percent">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="Update Required: the game about endless updates">
+<meta name="twitter:description" content="You just want to check your bank balance. Your PC, browser, phone, console and bank app have other plans.">
+<meta name="twitter:image" content="https://update.malgordon.com/og.png">
+<link rel="icon" href="/favicon.ico" sizes="48x48">
+<link rel="icon" href="/favicon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="/apple-touch-icon.png">
+<link rel="manifest" href="/site.webmanifest">
+<script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"WebSite","name":"Update Required","url":"https://update.malgordon.com/"},{"@type":"SoftwareApplication","name":"Update Required","applicationCategory":"GameApplication","operatingSystem":"Any (web browser)","offers":{"@type":"Offer","price":"0","priceCurrency":"USD"},"url":"https://update.malgordon.com/","description":"A satirical browser game about endless software updates."}]}</script>
 <style>
-:root{--bg:#0e1014;--ink:#e9ecf1;--mut:#8b93a3}
+:root{--bg:#f5f7fb;--ink:#111;--mut:#5b6270;--line:#d9deea;--acc:#2f7bf6}
 *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
 html,body{margin:0;height:100%;background:var(--bg);color:var(--ink);font:15px/1.4 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
 button{font:inherit;cursor:pointer;border:0}
@@ -15,18 +36,20 @@ button{font:inherit;cursor:pointer;border:0}
 #app{max-width:460px;height:100%;margin:0 auto;display:flex;flex-direction:column;gap:8px;padding:max(10px,env(safe-area-inset-top)) 10px max(10px,env(safe-area-inset-bottom))}
 #hud{display:flex;justify-content:space-between;align-items:center;gap:10px}
 #hud small{display:block;color:var(--mut);font-size:10px;letter-spacing:.12em}
-#hud b{font-size:14px}#hud em{font-style:normal;color:#35d07f;margin-left:6px}
-#day{font-size:12px;color:var(--mut);border:1px solid #2a2f3a;border-radius:99px;padding:4px 10px;white-space:nowrap}
-#pips{display:flex;gap:4px}#pips i{flex:1;height:4px;border-radius:3px;background:#242935}#pips i.on{background:#3b82f6}#pips i.cur{background:#f5b942}
+#hud b{font-size:14px}#hud em{font-style:normal;color:#1a9d55;margin-left:6px}
+#day{font-size:12px;color:var(--mut);background:#fff;border:1px solid var(--line);border-radius:99px;padding:4px 10px;white-space:nowrap}
+#pips{display:flex;gap:4px}#pips i{flex:1;height:4px;border-radius:3px;background:var(--line)}#pips i.on{background:var(--acc)}#pips i.cur{background:#f5b942}
 #dock{display:flex;justify-content:center;gap:10px}
-#dock span{padding:7px 14px;border-radius:12px;background:#171b23;color:var(--mut);font-size:12px;opacity:.6}
-#dock span.on{opacity:1;color:#fff;background:#262d3b;box-shadow:0 0 0 1px #3b82f6}
+#dock span{padding:7px 14px;border-radius:12px;background:#fff;border:1px solid var(--line);color:var(--mut);font-size:12px;opacity:.6}
+#dock span.on{opacity:1;color:#fff;background:var(--acc);border-color:var(--acc)}
+#foot{text-align:center;font-size:11px;color:var(--mut)}#foot a{color:var(--mut)}
 </style>
 <div id="app">
  <header id="hud"><div><small>GOAL</small><b>Check your bank balance<em id="gs">0/1</em></b></div><div id="day">Day 1</div></header>
  <div id="pips"></div>
  <main id="screen" data-dev="pc"></main>
  <nav id="dock"><span data-d="pc">🖥️ PC</span><span data-d="phone">📱 Phone</span><span data-d="console">🎮 Console</span></nav>
+ <footer id="foot"><a href="https://30products30days.com">Part of 30 Products 30 Days</a> · <a href="/privacy.html">Privacy</a></footer>
 </div>
 <style>
 #screen{flex:1;min-height:0;position:relative;overflow:hidden;border-radius:var(--r);background:var(--sbg);color:var(--txt);display:flex;align-items:center;justify-content:center;padding:16px}
