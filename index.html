@@ -1,0 +1,138 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Update Required</title>
+<meta name="claude:search" content="Update Required is a mobile-first satirical browser game about update culture. You only want to check your bank balance, but your PC, browser, phone, social app, console, game and banking app each demand updates and restarts first. You tap through dark-pattern dialogs, lying progress bars and fake redesign tours. Similar to a Papers Please style joke game or a clicker parody.">
+<style>
+:root{--bg:#0e1014;--ink:#e9ecf1;--mut:#8b93a3}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;height:100%;background:var(--bg);color:var(--ink);font:15px/1.4 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
+button{font:inherit;cursor:pointer;border:0}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style></head>
+<body>
+<style>
+#app{max-width:460px;height:100%;margin:0 auto;display:flex;flex-direction:column;gap:8px;padding:max(10px,env(safe-area-inset-top)) 10px max(10px,env(safe-area-inset-bottom))}
+#hud{display:flex;justify-content:space-between;align-items:center;gap:10px}
+#hud small{display:block;color:var(--mut);font-size:10px;letter-spacing:.12em}
+#hud b{font-size:14px}#hud em{font-style:normal;color:#35d07f;margin-left:6px}
+#day{font-size:12px;color:var(--mut);border:1px solid #2a2f3a;border-radius:99px;padding:4px 10px;white-space:nowrap}
+#pips{display:flex;gap:4px}#pips i{flex:1;height:4px;border-radius:3px;background:#242935}#pips i.on{background:#3b82f6}#pips i.cur{background:#f5b942}
+#dock{display:flex;justify-content:center;gap:10px}
+#dock span{padding:7px 14px;border-radius:12px;background:#171b23;color:var(--mut);font-size:12px;opacity:.6}
+#dock span.on{opacity:1;color:#fff;background:#262d3b;box-shadow:0 0 0 1px #3b82f6}
+</style>
+<div id="app">
+ <header id="hud"><div><small>GOAL</small><b>Check your bank balance<em id="gs">0/1</em></b></div><div id="day">Day 1</div></header>
+ <div id="pips"></div>
+ <main id="screen" data-dev="pc"></main>
+ <nav id="dock"><span data-d="pc">🖥️ PC</span><span data-d="phone">📱 Phone</span><span data-d="console">🎮 Console</span></nav>
+</div>
+<style>
+#screen{flex:1;min-height:0;position:relative;overflow:hidden;border-radius:var(--r);background:var(--sbg);color:var(--txt);display:flex;align-items:center;justify-content:center;padding:16px}
+#screen[data-dev=pc]{--sbg:linear-gradient(160deg,#1565c0,#0a3d8f);--card:#f3f3f3;--txt:#1a1a1a;--itx:#fff;--pri:#0a64d6;--prit:#fff;--r:6px}
+#screen[data-dev=phone]{--sbg:#e6e9f1;--card:#fff;--txt:#111;--itx:#111;--pri:#2f7bf6;--prit:#fff;--r:28px}
+#screen[data-dev=console]{--sbg:#0a0d12;--card:#161b24;--txt:#e8edf5;--itx:#e8edf5;--pri:#35d07f;--prit:#06210f;--r:10px}
+#screen[data-dev=bank]{--sbg:#0f8f83;--card:#fff;--txt:#10201e;--itx:#fff;--pri:#0f8f83;--prit:#fff;--r:28px}
+.dlg,.pop,.sheet{background:var(--card);color:var(--txt);border-radius:calc(var(--r) - 6px);padding:20px;width:100%;box-shadow:0 10px 40px #0004;text-align:left}
+.dlg h2,.pop h3,.sheet h3{margin:6px 0 4px;font-size:19px}.dlg p,.pop p,.sheet p{margin:4px 0 10px;opacity:.8}
+.ico{font-size:30px}.meta{font-size:12px;opacity:.6;margin:6px 0}
+.dlg ul{margin:6px 0 12px;padding-left:18px;font-size:13px;opacity:.75}
+.pri{display:block;width:100%;padding:14px;border-radius:12px;background:var(--pri);color:var(--prit);font-weight:700;font-size:16px;margin-top:8px}
+.pri:disabled{opacity:.35}
+.link{background:none;color:inherit;opacity:.5;font-size:11px;display:block;margin:12px auto 0;padding:8px}
+.warn{background:#fff3cd;color:#6b4e00;border-radius:8px;padding:6px 10px;font-size:12px;margin-bottom:8px}
+.forced{font-size:11px;opacity:.5;text-align:center;margin-top:10px}
+.terms{display:flex;gap:8px;font-size:12px;opacity:.85;margin:6px 0}
+.intro{text-align:center;color:var(--itx);display:flex;flex-direction:column;align-items:center;gap:8px;width:100%;cursor:pointer}
+.intro .big{font-size:56px}.intro p{font-size:18px;font-weight:600;margin:0;max-width:270px}.intro small{opacity:.6}
+.bar{height:12px;border-radius:8px;background:#0002;overflow:hidden;margin:14px 0 6px}.bar i{display:block;height:100%;width:0;background:var(--pri)}
+.row{display:flex;justify-content:space-between;font-size:13px;opacity:.8}.dont{font-size:12px;opacity:.55;margin-top:12px}
+.spin{display:inline-block;animation:r 1.2s linear infinite}@keyframes r{to{transform:rotate(360deg)}}
+.sp{width:34px;height:34px;border-radius:50%;border:4px solid #fff4;border-top-color:#fff;animation:r .9s linear infinite}
+.black{position:absolute;inset:0;background:#000;color:#fff;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:12px;text-align:center}
+.black small{opacity:.5}
+.modal{position:absolute;inset:0;background:#0007;display:flex;align-items:center;justify-content:center;padding:18px;z-index:5}
+.fake{position:absolute;inset:16px;display:flex;flex-direction:column;gap:10px;opacity:.25}.fake i{height:46px;background:#888;border-radius:10px}
+.pop{position:relative;z-index:2}
+.bk{align-self:stretch;width:100%;display:flex;flex-direction:column;gap:12px;color:#fff}
+.bh{display:flex;justify-content:space-between;align-items:center;font-size:18px}.bh span{font-size:12px;opacity:.8}.bh .link{margin:0;color:#fff;opacity:.8;font-size:14px}
+.promo{background:#ffd23f;color:#3d2e00;border-radius:14px;padding:14px;font-weight:700;display:flex;justify-content:space-between;gap:8px;cursor:pointer}.promo u{font-size:9px;opacity:.5;text-decoration:none;padding:2px}
+.grid{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.tile{background:#fff;color:#10201e;border-radius:18px;padding:18px 8px;font-weight:600;display:flex;flex-direction:column;gap:6px;align-items:center}.tile span{font-size:26px}
+.list button{display:block;width:100%;text-align:left;background:#fff;color:#10201e;border-radius:14px;padding:16px;margin-bottom:8px;font-weight:600}
+.bal{background:#fff;color:#10201e;border-radius:22px;padding:30px 20px;text-align:center}.bal h1{font-size:54px;margin:6px 0}.bal small{opacity:.6}
+.stats{display:grid;grid-template-columns:1fr auto;gap:6px 12px;font-size:14px;margin:10px 0}.stats b{text-align:right}
+</style>
+<script>
+const S=document.getElementById('screen'),sleep=ms=>new Promise(r=>setTimeout(r,ms)),pick=a=>a[Math.floor(Math.random()*a.length)];
+const DEV={pc:'🖥️',phone:'📱',console:'🎮'},ETAS=['About 3 minutes remaining','About 14 minutes remaining','Less than a minute remaining','Calculating…','About 2 hours remaining','Almost done!','1 second remaining'];
+const BANKTOUR=[['✨ A fresh new look','Everything has moved. Enjoy exploring!'],['Settings reset','Your preferences were reset to give you the best experience.'],['Pro tip','Your balance is somewhere in More.']];
+const ST=[
+{dev:'pc',app:'PortalOS 11',intro:'You boot up your PC. All you want is to check your bank balance.',title:'Updates are available',body:'Your PC needs important updates before you can continue.',ver:'Cumulative Update 24H2.7',size:'1.8 GB',notes:['Bug fixes and improvements','Improved bug fixes'],restart:true,later:true},
+{dev:'pc',app:'Browsr',intro:'Restarted. Now open the browser.',title:'Browsr is out of date',body:'For your security, you must update before browsing.',ver:'v412.0.7',size:'94 MB',notes:['Security fixes','New tab page redesigned'],restart:true,later:true},
+{dev:'phone',app:'Phone OS 19',intro:'Ugh. Forget it, use your phone.',title:'Software Update',body:'Phone OS 19.4.2 is ready. Your phone will restart.',ver:'19.4.2',size:'3.1 GB',notes:['Improvements and bug fixes','Battery feels different now'],restart:true,later:true},
+{dev:'phone',app:'Chirper',intro:'While that settles, a quick scroll on Chirper...',title:'Update Chirper',body:'This version of Chirper is no longer supported.',ver:'v8841',size:'212 MB',notes:['We update the app regularly to make it better for you.'],later:false,redesign:true,tour:[['✨ The all-new Chirper','We moved everything. You are going to love it.'],['Settings reset','Notifications are back ON for everything.'],['Pro tip','Swipe left, up, then diagonally to find your feed.']]},
+{dev:'console',app:'PlayBox',intro:'Bored. Fire up the console.',title:'System update required',body:'A mandatory system update must be installed to play games.',ver:'System 31.0',size:'2.4 GB',notes:['System stability improvements'],restart:true,later:false},
+{dev:'console',app:'Frag Legends',intro:'Just one quick match.',title:'Game update required',body:'You cannot play until this update is installed.',ver:'Patch 7.2.1',size:'47.3 GB',notes:['Fixed a bug where fixing bugs caused bugs','Nerfed the thing you liked'],terms:true,big:true,later:false},
+{dev:'phone',app:'Trusty Bank',bank:true,intro:'Right. The bank. Focus.',title:'Update required',body:'For your security, please update Trusty Bank to continue.',ver:'6.3.1',size:'188 MB',notes:['A fresh new look','Performance improvements'],later:true,redesign:true,tour:BANKTOUR}
+];
+let st,raf;
+function setDev(d){S.dataset.dev=d;document.querySelectorAll('#dock span').forEach(e=>e.classList.toggle('on',e.dataset.d===(d==='bank'?'phone':d)))}
+function setGoal(b){document.getElementById('gs').textContent=b?'1/1 ✓':'0/1'}
+function dots(){document.getElementById('pips').innerHTML=ST.map((_,i)=>`<i class="${i<st.i?'on':i===st.i?'cur':''}"></i>`).join('');document.getElementById('day').textContent='Day '+st.day}
+function modal(html){const m=document.createElement('div');m.className='modal';m.innerHTML=`<div class="sheet">${html}</div>`;S.appendChild(m);return m}
+function title(){st={i:0,pending:1,sp:0,tomorrows:0,day:1,restarts:0,installed:0,cancels:0,t0:0};cancelAnimationFrame(raf);setGoal(false);dots();setDev('pc');
+ S.innerHTML=`<div class="dlg"><div class="ico">⬆️</div><h2>Update Required</h2><p>You just want to check your bank balance. How hard can it be?</p><button class="pri" id="st">Start</button></div>`;
+ S.querySelector('#st').onclick=()=>{st.t0=Date.now();intro()}}
+function intro(){const s=ST[st.i],my=st,idx=st.i;dots();setDev(s.dev);S.innerHTML=`<div class="intro"><div class="big">${DEV[s.dev]}</div><p>${s.intro}</p><small>tap to continue</small></div>`;
+ let go=false;const f=()=>{if(go||my!==st||st.i!==idx)return;go=true;prompt()};S.firstChild.onclick=f;setTimeout(f,2800)}
+function prompt(note){const s=ST[st.i],later=s.later&&st.sp<2;setDev(s.dev);
+ S.innerHTML=`<div class="dlg"><div class="ico">⬆️</div><h2>${s.title}</h2><p>${s.body}</p>${note?'<div class="warn">It is tomorrow. The update has grown.</div>':''}${st.pending>1?`<div class="warn">${st.pending} updates pending</div>`:''}<div class="meta">${s.app} · ${s.ver} · ${s.size}</div><ul>${s.notes.map(n=>`<li>${n}</li>`).join('')}</ul>${s.terms?'<label class="terms"><input type="checkbox" id="tc"> I accept the new Terms of Service (v94.2.1, updated 11 minutes ago)</label>':''}<button class="pri" id="go" ${s.terms?'disabled':''}>${s.restart&&s.app==='Browsr'?'Update and relaunch':'Update now'}${st.pending>1?` (${st.pending})`:''}</button>${later?'<button class="link" id="lt">Not now</button>':'<div class="forced">This update is mandatory.</div>'}</div>`;
+ const tc=S.querySelector('#tc');if(tc)tc.onchange=()=>S.querySelector('#go').disabled=!tc.checked;
+ S.querySelector('#go').onclick=runUpdate;
+ const lt=S.querySelector('#lt');if(lt)lt.onclick=()=>{const my=st;st.sp++;st.pending++;st.tomorrows++;st.day++;dots();S.innerHTML=`<div class="intro"><div class="big">🌙</div><p>Okay, we will remind you tomorrow.</p><small>Day ${st.day}</small></div>`;setTimeout(()=>{if(my===st)prompt(true)},1800)}}
+function runUpdate(){const s=ST[st.i],my=st,n=st.pending;let k=1,t=0,paused=false,last=performance.now(),etaAt=0,retry=0,lp=0;
+ const KF=s.big?[[0,0],[2400,18],[3600,19],[5600,58],[6200,12],[8200,72],[9600,99],[13000,99]]:[[0,0],[1800,28],[3000,29],[4600,63],[5300,99],[7800,99]],end=KF[KF.length-1][0];
+ S.innerHTML=`<div class="dlg"><div class="ico spin">⟳</div><h2 id="ph"></h2><div class="bar"><i id="bi"></i></div><div class="row"><span id="pp">0%</span><span id="pe">Calculating…</span></div><p class="dont">Do not turn off your device.</p><button class="link" id="cx">Cancel</button></div>`;
+ const q=id=>S.querySelector('#'+id);
+ q('cx').onclick=()=>{paused=true;const m=modal(`<h3>Cancel update?</h3><p>Cancelling may leave your device unusable and your data at risk.</p><button class="pri" id="kp">Keep updating</button><button class="link" id="ca">Cancel anyway</button>`);
+  m.querySelector('#kp').onclick=()=>{m.remove();paused=false;last=performance.now()};
+  m.querySelector('#ca').onclick=()=>{m.remove();cancelAnimationFrame(raf);st.cancels++;st.pending=Math.min(4,st.pending+1);S.innerHTML=`<div class="intro"><div class="sp"></div><p>Undoing changes…</p><small>The update will resume automatically</small></div>`;setTimeout(()=>{if(my===st)runUpdate()},2300)}};
+ function frame(now){if(my!==st)return;const dt=Math.min(now-last,100);last=now;
+  if(!paused){t+=dt;let p=100;if(t<end){for(let j=1;j<KF.length;j++){if(t<=KF[j][0]){const a=KF[j-1],b=KF[j];p=a[1]+(b[1]-a[1])*(t-a[0])/(b[0]-a[0]);break}}}
+   if(p<lp-5)retry=1800;lp=p;if(retry>0)retry-=dt;etaAt-=dt;if(etaAt<=0){q('pe').textContent=pick(ETAS);etaAt=1300}
+   q('bi').style.width=p+'%';q('pp').textContent=Math.floor(p)+'%';q('ph').textContent=retry>0?'Something went wrong. Retrying…':p>=99&&t<end?'Finalizing…':`Installing update ${k} of ${n}`;
+   if(t>=end){k++;t=0;lp=0;if(k>n){st.installed+=n;st.pending=1;st.sp=0;return s.restart?restart():after()}}}
+  raf=requestAnimationFrame(frame)}
+ raf=requestAnimationFrame(frame)}
+async function restart(){const my=st;st.restarts++;const b=(a,c)=>{S.innerHTML=`<div class="black"><div class="sp"></div><p>${a}</p><small>${c||''}</small></div>`};
+ b('Restarting…');await sleep(1300);
+ for(const p of [0,12,27,38,38,38,52,71,88,100]){if(my!==st)return;b(`Working on updates ${p}%`,'Do not turn off your device');await sleep(p===38?550:380)}
+ if(my!==st)return;b('Restarting…');await sleep(1200);if(my!==st)return;b('Getting things ready…','This might take a while');await sleep(1500);if(my!==st)return;after()}
+function after(){ST[st.i].redesign?tour():next()}
+function next(){const s=ST[st.i];if(s.bank)return bank();st.i++;st.sp=0;st.pending=1;intro()}
+function tour(){const s=ST[st.i];let j=0;const show=()=>{S.innerHTML=`<div class="fake"><i></i><i></i><i></i><i></i></div><div class="pop"><h3>${s.tour[j][0]}</h3><p>${s.tour[j][1]}</p><button class="pri" id="nx">${j<s.tour.length-1?'Next':'Got it'}</button><button class="link" id="sk">Skip tour</button></div>`;
+ S.querySelector('#nx').onclick=()=>{if(++j<s.tour.length)show();else next()};S.querySelector('#sk').onclick=next};show()}
+function bank(){setDev('bank');const my=st;st.i=ST.length-1;dots();
+ const msg={Cards:'Your physical card has been retired. Add a digital card to continue.','Pay Anyone':'Pay Anyone is now Pay Someone. Please verify your identity again.',Insights:'Your Insights are ready. Upgrade to Trusty Plus to view them.',Rewards:'You have 3 points. Only 9,997 to go!',Explore:'Explore is still exploring. Check back soon.'};
+ const ic={Cards:'💳','Pay Anyone':'💸',Insights:'📊',Rewards:'⭐',Explore:'🧭',More:'⋯'},names=Object.keys(ic).sort(()=>Math.random()-.5);
+ const info=t=>{const m=modal(`<h3>Trusty</h3><p>${t}</p><button class="pri" id="ok">OK</button>`);m.querySelector('#ok').onclick=()=>m.remove()};
+ const home=()=>{S.innerHTML=`<div class="bk"><div class="bh"><b>Trusty</b><span>Good evening</span></div><div class="promo" id="pr"><span>Get Trusty Plus for just $9.99/mo</span><u id="px">✕</u></div><div class="grid">${names.map(n=>`<button class="tile" data-n="${n}"><span>${ic[n]}</span>${n}</button>`).join('')}</div></div>`;
+  S.querySelector('#pr').onclick=e=>info(e.target.id==='px'?'Not interested? We will ask again tomorrow.':'Trusty Plus is available to Trusty Plus members.');
+  S.querySelectorAll('.tile').forEach(b=>b.onclick=()=>b.dataset.n==='More'?more():info(msg[b.dataset.n]))};
+ const more=()=>{S.innerHTML=`<div class="bk"><div class="bh"><button class="link" id="bk">‹ Back</button><b>More</b><span></span></div><div class="list"><button data-n="Settings">Settings</button><button data-n="Help">Help</button><button data-n="Accounts">Accounts</button><button data-n="Legal">Legal</button></div></div>`;
+  S.querySelector('#bk').onclick=home;const L={Settings:'Settings were reset to defaults.',Help:'You are 41st in the queue. Estimated wait: 3 days.',Legal:'Our terms have changed. By continuing you accept them.'};
+  S.querySelectorAll('.list button').forEach(b=>b.onclick=()=>b.dataset.n==='Accounts'?acc():info(L[b.dataset.n]))};
+ const acc=()=>{S.innerHTML=`<div class="bk"><div class="bh"><button class="link" id="bk">‹ Back</button><b>Accounts</b><span></span></div><div class="list"><button id="ev">Everyday ••0042<br><small style="opacity:.6;font-weight:400">Tap to view balance</small></button></div></div>`;S.querySelector('#bk').onclick=more;S.querySelector('#ev').onclick=reveal};
+ const reveal=async()=>{S.innerHTML=`<div class="intro"><div class="sp"></div><p>Loading…</p></div>`;await sleep(1700);if(my!==st)return;
+  S.innerHTML=`<div class="bk"><div class="bh"><b>Everyday ••0042</b></div><div class="bal"><small>Available balance</small><h1>$14.32</h1></div></div>`;setGoal(true);await sleep(3200);if(my!==st)return;
+  const m=modal(`<h3>Update available</h3><p>Trusty 6.3.2 — bug fixes and performance improvements.</p><button class="pri" id="u">Update now</button><button class="link" id="l">Later</button>`);m.querySelector('#u').onclick=m.querySelector('#l').onclick=results};
+ home()}
+function results(){const e=Math.round((Date.now()-st.t0)/1000),tm=`${Math.floor(e/60)}m ${e%60}s`;setDev('bank');
+ const r=st.cancels>1?'Update Rebel':st.tomorrows>2?'Serial Snoozer':st.tomorrows===0?'Model Citizen':'Reluctant Updater';
+ S.innerHTML=`<div class="dlg"><div class="ico">🏁</div><h2>Balance checked: $14.32</h2><p>You are a <b>${r}</b>.</p><div class="stats"><span>Time spent</span><b>${tm}</b><span>Updates installed</span><b>${st.installed}</b><span>Restarts</span><b>${st.restarts}</b><span>Days lost to Not now</span><b>${st.tomorrows}</b><span>Cancel attempts</span><b>${st.cancels}</b></div><button class="pri" id="re">Check for updates</button></div>`;
+ S.querySelector('#re').onclick=title}
+title();
+</script>
+</body></html>
